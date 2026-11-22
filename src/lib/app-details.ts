@@ -54,6 +54,14 @@ export const appDetails: Record<string, AppStory> = {
     realLife: "Before a design review that leans on a new technique, a team can read the colour-coded version in ten minutes instead of the full paper.",
     why: "I annotate papers for myself anyway. Making the system consistent and public means others can learn faster too.",
   },
+  "skyforge-strike": {
+    shots: s("jet", 8, ["Skyforge Strike II", "Catapult launch from the carrier", "Dogfight with lead-computing gunsight", "Carrier landing with ICLS and LSO calls", "Arctic sunset naval strike", "Desert convoy strike", "Hangar: unlock jets and liveries", "Eight-stage campaign map"]),
+    howToUse: ["Open the game in a desktop browser and start the campaign or a skirmish.", "Hold Shift to throttle up; the catapult launches you. Steer with W A S D, fire with Space and F, pop flares with X.", "Finish the mission, then press G for gear and follow the needles to land, or press L to auto-land."],
+    built: "three.js and WebGL with Vite, plus the WebAudio and Web Speech APIs. There are no binary assets: jets, terrain, ocean, sky, sound effects, music and radio voices are all generated in code. A flight model, AI pilots and a mission system sit on top.",
+    business: "It shows how far the browser can go: a rich, console-style 3D experience delivered as a link. The same techniques power product demos, training simulators and interactive brand experiences with zero install.",
+    realLife: "A flight-sim fan at work with no gaming PC plays a full carrier launch, dogfight and landing during lunch, in a browser tab.",
+    why: "I wanted to see if a real jet game, carrier traps and all, could run in a browser with everything generated in code. It can, and it's the most fun I've had building.",
+  },
   "open-llm-registry": {
     shots: s("llm", 3, ["Directory of open-weight models", "Benchmarks and licence details", "VRAM sizing and hardware fit"]),
     howToUse: ["Search or filter models by licence, size and benchmarks.", "Open a model to compare its details.", "Use the VRAM wizard to check it fits your GPU before you download anything."],
