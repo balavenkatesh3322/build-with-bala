@@ -108,6 +108,18 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
               <JumpText as="h2" className="display h2" text="See it in action." />
             </div>
             <div data-rise=""><ScreenshotGallery shots={story.shots} name={app.name} /></div>
+            {story.explainer && (
+              <figure className="explainer card" data-rise="">
+                <div className="explainer-head">
+                  <span className="eyebrow">Explained in 25 seconds</span>
+                  <h3 className="display h3">{story.explainer.title}</h3>
+                  <p className="muted">{story.explainer.caption}</p>
+                  <a href={story.explainer.src} download className="btn btn-ghost">Download the GIF</a>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={story.explainer.src} alt={story.explainer.title} width={960} height={540} loading="lazy" />
+              </figure>
+            )}
           </div>
           <Wave />
         </section>

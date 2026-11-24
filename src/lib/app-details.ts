@@ -3,6 +3,8 @@
 export type Shot = { src: string; caption: string };
 export type AppStory = {
   shots: Shot[];
+  /** Optional animated explainer (GIF) shown under the screenshots. */
+  explainer?: { src: string; title: string; caption: string };
   howToUse: string[];
   built: string;
   business: string;
@@ -200,6 +202,15 @@ export const appDetails: Record<string, AppStory> = {
   },
 
   // ── Added from the full GitHub scan ─────────────────────────────────────
+  "ai-zero-to-hero": {
+    explainer: { src: "/media/spam-filter-explained.gif", title: "How a spam filter really works.", caption: "A real message, split into words, scored with the word weights the model learned from 3,901 SMS messages, then compared with a keyword rule. Every number is from the live lesson." },
+    shots: s("aizth", 9, ["AI Zero to Hero", "Lesson player: step through an animated system", "Live app: spam filter on real SMS messages", "Live app: loan desk decision tree", "Live app: catch a machine failure early", "Live app: movie recommender", "Live app: home values and a training/serving bug", "Dark mode: card-fraud screening with a live threshold", "Object library: 39 isometric objects"]),
+    howToUse: ["Open the site and start lesson 1 of ML Fundamentals. No sign-up.", "Step through each idea with the arrow keys: users, servers and models animate as requests flow between them.", "In the last step, play with the live app: type your own message into the spam filter, edit a loan application or drag a threshold, and watch the model react."],
+    built: "React, TypeScript and Vite with a custom isometric engine drawn from real 3-D geometry. Models are trained in Python with scikit-learn on public datasets, exported as weights and run fully in the browser, with a check script proving the browser gives the same answers as the originals.",
+    business: "Teams need people who understand what a model is really doing, not just its name. Hands-on lessons with measured numbers make onboarding, internal AI training and stakeholder education faster and more honest.",
+    realLife: "A support lead types their own message into the spam filter, sees \"claim\" and \"prize\" push it to spam, and finally understands why learned filters beat their keyword rules: 91.1% of spam caught against 52.7%.",
+    why: "I wanted a course where you watch machine learning work instead of reading about it, and where every number on screen is real. Zero to hero, one live app at a time.",
+  },
   "career-roadmap-galaxy": {
     shots: s("galaxy", 6, ["Every tech career, one galaxy", "Fly to a domain; its careers orbit as moons", "Climb a career roadmap, stage by stage", "Skill match ranks careers by what you know", "Pivot: what carries over to a new career", "The community roadmap library"]),
     howToUse: ["Open the galaxy and spin it: each planet is a domain, each moon a career.", "Pick a career and climb its 6-stage roadmap, ticking topics as you learn.", "Use Skill match or Pivot to see which careers fit what you already know."],

@@ -303,3 +303,10 @@ html[data-motion="paused"] .wa::before { animation: none; opacity: 0; }
 /* maker pull-quote */
 .maker-quote { position: relative; margin: 10px 0 2px; padding: 6px 0 6px 22px; border-left: 4px solid var(--pink); font-family: var(--font-display), system-ui, sans-serif; font-size: clamp(1.45rem, 1.05rem + 1.5vw, 2.15rem); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .maker-quote::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--pink), var(--violet)); }
+
+/* Animated explainer (GIF) on app pages */
+.explainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 28px; align-items: center; margin: 40px 0 0; padding: 26px; }
+.explainer-head { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.explainer-head h3, .explainer-head p { margin: 0; }
+.explainer img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); display: block; }
+@media (max-width: 820px) { .explainer { grid-template-columns: 1fr; padding: 16px; } }
