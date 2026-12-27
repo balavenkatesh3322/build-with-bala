@@ -19,7 +19,7 @@ export const revalidate = 60;
 export const metadata: Metadata = { title: { absolute: `${site.name}: ${site.tagline}` } };
 
 const steps = [
-  { n: "01", title: "Try an app", body: "Every app runs in your browser. Free, with no sign-up.", code: "▲ upvote → ranks the store" },
+  { n: "01", title: "Try an app", body: "Most apps run in your browser, free and with no sign-up.", code: "▲ upvote → ranks the store" },
   { n: "02", title: "Share a pain point", body: "Tell me what slows you down with AI. Others can say “me too”.", code: 'pain.add("my RAG bot hallucinates")' },
   { n: "03", title: "Vote on ideas", body: "The top ideas move to Building on the public roadmap.", code: "roadmap: open → planned → building" },
   { n: "04", title: "Get credit", body: "When your idea ships, you get an email and your name on the launch.", code: 'shipped("diffusion-3d", by: "@you")' },
@@ -31,7 +31,7 @@ export default async function Home() {
   const showcase = apps.filter((a) => a.poster || a.video);
   const live = apps.filter((a) => a.status === "live").length;
   const ring = [...showcase].sort((a, b) => a.sortOrder - b.sortOrder).slice(0, 10).map((a) => ({ slug: a.slug, name: a.name, poster: a.poster, color: categoryById(a.category).color, mono: initials(a.name), tagline: a.tagline, category: categoryById(a.category).label, status: a.status, liveUrl: a.liveUrl, upvotes: a.upvotes }));
-  const tour = showcase.filter((a) => a.video).slice(0, 4);
+  const tour = showcase.filter((a) => a.video).slice(0, 5);
   const top = [...showcase].sort((a, b) => b.upvotes - a.upvotes || a.sortOrder - b.sortOrder).slice(0, 6);
   const counts: Record<string, number> = {};
   for (const a of apps) counts[a.category] = (counts[a.category] ?? 0) + 1;

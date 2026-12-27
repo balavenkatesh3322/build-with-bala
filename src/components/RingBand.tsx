@@ -57,7 +57,7 @@ export default function RingBand({ items }: { items: RingApp[] }) {
             </div>
             <div className="carousel-actions">
               <UpvoteButton slug={app.slug} name={app.name} base={app.upvotes} />
-              {app.liveUrl && <a href={app.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-accent">Try it live ↗</a>}
+              {app.liveUrl && <a href={app.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-accent">{app.status === "coming" ? "Join waitlist" : "Try it live"} ↗</a>}
               <Link href={`/apps/${app.slug}`} className="btn btn-ghost">How it&apos;s built</Link>
             </div>
           </div>

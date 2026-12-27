@@ -197,7 +197,7 @@ html[data-motion="paused"] .hero-mark { animation: none; }
 .glass { background: var(--glass) !important; backdrop-filter: blur(10px); }
 .hero-pause { position: absolute; z-index: 3; left: 24px; bottom: 76px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; }
 .hero-hint { position: absolute; z-index: 3; right: 24px; bottom: 84px; font-size: 12px; color: var(--ink3); }
-@media (max-width: 700px) { .hero-hint { display: none; } .hero-pause { left: 16px; bottom: 64px; } .hero-copy { padding: 76px 18px 120px; } .jt-br { display: none; } }
+@media (max-width: 700px) { .hero-hint { display: none; } .hero-pause { left: 16px; bottom: 64px; } .hero-copy { padding: 76px 18px 120px; } }
 
 /* jumping headline */
 .jt-group { position: relative; display: inline-block; white-space: nowrap; }
@@ -230,7 +230,7 @@ html.js:not([data-motion="paused"]) [data-rise].risen { opacity: 1; transform: n
 .ring-glow { position: absolute; inset: 4% 8%; border-radius: 50%; background: radial-gradient(circle, var(--glow-violet), transparent 62%); }
 .ring-hint { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; font-size: 12px; }
 @media (max-width: 700px) { .ring-stage { height: 400px; } }
-.closing { min-height: 620px; display: grid; place-items: center; overflow: hidden; }
+.closing { min-height: 620px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; place-items: center; overflow: hidden; }
 .closing-card { position: relative; z-index: 2; max-width: 860px; width: 100%; padding: clamp(32px, 6vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: var(--shadow-lg); background: var(--glass); backdrop-filter: blur(16px); }
 .closing > div[aria-hidden="true"] { z-index: 1; }
 

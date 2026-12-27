@@ -1,5 +1,5 @@
 "use client";
-import { createElement, useEffect, useRef, type ReactNode } from "react";
+import { createElement, Fragment, useEffect, useRef, type ReactNode } from "react";
 import { motionPaused } from "@/lib/motion";
 
 /**
@@ -61,12 +61,12 @@ export default function JumpText({ segments, text, as = "span", className, style
 
   let n = 0;
   const words = (s: Segment) => s.text.split(" ").filter(Boolean).map((w, wi, arr) => (
-    <span key={wi} style={{ whiteSpace: "nowrap" }}>
-      <span style={{ display: "inline-block" }}>
+    <Fragment key={wi}>
+      <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
         {Array.from(w).map((ch) => <span key={n} data-ch="" data-i={n++} style={{ display: "inline-block", transformOrigin: "50% 100%", willChange: "transform" }}>{ch}</span>)}
       </span>
       {wi < arr.length - 1 ? " " : ""}
-    </span>
+    </Fragment>
   ));
 
   const children: ReactNode[] = [];

@@ -22,6 +22,8 @@ export function initMotion() {
   try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.dataset.motion = saved ? saved : reduced ? "paused" : "on";
+  // components may have mounted (and read the state) before this ran
+  window.dispatchEvent(new Event(EVT));
 }
 
 export function useMotionPaused(): boolean {

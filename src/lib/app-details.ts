@@ -16,6 +16,14 @@ const s = (slug: string, n: number, caps: string[]): Shot[] => caps.slice(0, n).
 const rd = (repo: string, caps: [string, string] = ["README overview", "Usage and details"]): Shot[] => caps.map((caption, i) => ({ src: `/media/shots/rd-${repo}-${i + 1}.jpg`, caption }));
 
 export const appDetails: Record<string, AppStory> = {
+  "bv-3d-studio": {
+    shots: s("bv3d", 6, ["Plan every series like a channel", "Six ways to tell any story", "27 story formulas, drawn as paths", "18 characters and 8 places, ready to film", "Pick who speaks, and a backup voice", "15 steps from topic to finished video"]),
+    howToUse: ["Type a topic, then choose how to tell it, who acts and where it happens.", "Approve the script, then the voice, then the scenes. Nothing moves ahead until you say yes.", "Your computer renders the finished Reel, with captions, sound and a ready-to-post caption."],
+    built: "A web app that opens in your browser and runs on your own computer. An AI coding agent such as Claude Code or Codex writes the script and builds the 3D scenes, Google Gemini or ElevenLabs speaks the lines, and the music and sound effects are made in code. A 15-step workflow stops at each approval.",
+    business: "A 3D story usually needs an animator or months of learning 3D software. Reusing one cast, one set of places and proven story shapes makes a regular series possible for a single creator.",
+    realLife: "Type \"Nobody thanked my sister at the wedding\", pick the short-film style and the family cast, and approve three steps to get a vertical Reel with a Tamil voice and timed captions.",
+    why: "I run three story channels, and every Reel meant jumping between a document, a microphone, 3D software and two editors. I built one place that does the work and stops only when it needs my decision.",
+  },
   "agentdecode-3d": {
     shots: s("agentdecode", 4, ["Tap any part of the agent to see what it does", "A real tool-calling run, step by step", "Every message and tool call, live", "RAG, tool calling and MCP modules"]),
     howToUse: ["Open the app and pick a module: RAG, tool calling or MCP.", "Press play and watch the agent run, one message at a time.", "Tap the LLM, a tool or the retriever to read what it's doing in plain words."],

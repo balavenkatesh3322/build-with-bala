@@ -33,11 +33,11 @@ export default function Tour({ apps }: { apps: AppRow[] }) {
             <div style={{ paddingLeft: 18 }}>problem: <span className="s">&quot;{q(a.problem.split(". ")[0])}&quot;</span>,</div>
             <div style={{ paddingLeft: 18 }}>solution: <span className="s">&quot;{q(a.solution.split(". ")[0])}&quot;</span>,</div>
             <div style={{ paddingLeft: 18 }}>value: <span className="s">&quot;{q(a.value.split(". ")[0])}&quot;</span>,</div>
-            <div style={{ paddingLeft: 18 }}>price: <span className="n">0</span>, signup: <span className="k">false</span></div>
+            <div style={{ paddingLeft: 18 }}>{a.status === "coming" ? <>status: <span className="s">&quot;waitlist open&quot;</span></> : <>price: <span className="n">0</span>, signup: <span className="k">false</span></>}</div>
             <div>{"}"}</div>
           </div>
           <div className="row" style={{ gap: 10, padding: "16px 20px", borderTop: "1px solid var(--line)" }}>
-            {a.liveUrl && <a href={a.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-accent">Try it live ↗</a>}
+            {a.liveUrl && <a href={a.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-accent">{a.status === "coming" ? "Join waitlist" : "Try it live"} ↗</a>}
             <Link href={`/apps/${a.slug}`} className="btn btn-ghost">How it&apos;s built</Link>
             <UpvoteButton slug={a.slug} name={a.name} base={a.upvotes} inline label />
           </div>

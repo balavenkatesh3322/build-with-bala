@@ -10,12 +10,13 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createBurn, type BurnFrame, type Spotlight } from "@/lib/burn";
 import { forwardRef, useEffect, useImperativeHandle, useRef, type RefObject } from "react";
 
 export type FieldHandle = { puff: (clientX: number, clientY: number) => void };
 type Kind = "sphere" | "cube" | "torus" | "pyramid" | "capsule" | "cylinder" | "octa" | "ico";
 type Tint = "pink" | "rose" | "violet" | "cyan" | "gold";
-export type Seed = { kind: Kind; tint: Tint; x: number; y: number; s: number };
+export type Seed = { kind: Kind; tint: Tint; x: number; y: number; s: number; /** burns away to reveal spotlights[burn] on a 3D screen */ burn?: number };
 
 const PALETTE: Record<Tint, number> = { pink: 0xe91e63, rose: 0xf06695, violet: 0x8b5cf6, cyan: 0x38bdf8, gold: 0xf2a65a };
 const CYCLE: Tint[] = ["pink", "violet", "cyan", "gold", "rose"];
@@ -23,10 +24,10 @@ const BURST = ["#e91e63", "#8b5cf6", "#38bdf8", "#f2a65a", "#f06695"];
 
 // Layouts (x, y as 0..1 of the field; s = diameter in % of width), mirroring the reference.
 export const HERO_WIDE: Seed[] = [
-  { kind: "sphere", tint: "cyan", x: 0.05, y: 0.6, s: 10 },
+  { kind: "sphere", tint: "cyan", x: 0.1, y: 0.52, s: 9.4, burn: 1 },
   { kind: "sphere", tint: "violet", x: 0.81, y: 0.17, s: 8.6 },
   { kind: "torus", tint: "cyan", x: 0.8, y: 0.86, s: 8.6 },
-  { kind: "ico", tint: "gold", x: 0.9, y: 0.66, s: 7.8 },
+  { kind: "ico", tint: "gold", x: 0.88, y: 0.6, s: 8.6, burn: 0 },
   { kind: "capsule", tint: "gold", x: 0.92, y: 0.3, s: 7 },
   { kind: "ico", tint: "gold", x: 0.12, y: 0.82, s: 7.4 },
   { kind: "cube", tint: "pink", x: 0.19, y: 0.2, s: 7.2 },
@@ -42,13 +43,13 @@ export const HERO_WIDE: Seed[] = [
 ];
 export const HERO_NARROW: Seed[] = [
   { kind: "sphere", tint: "cyan", x: 0.9, y: 0.12, s: 20 },
-  { kind: "sphere", tint: "violet", x: 0.1, y: 0.13, s: 18 },
+  { kind: "sphere", tint: "violet", x: 0.27, y: 0.06, s: 16, burn: 1 },
   { kind: "cube", tint: "violet", x: 0.6, y: 0.1, s: 13 },
-  { kind: "torus", tint: "cyan", x: 0.42, y: 0.93, s: 17 },
-  { kind: "ico", tint: "gold", x: 0.1, y: 0.9, s: 17 },
-  { kind: "octa", tint: "violet", x: 0.66, y: 0.88, s: 12 },
-  { kind: "capsule", tint: "rose", x: 0.88, y: 0.92, s: 12 },
-  { kind: "pyramid", tint: "pink", x: 0.3, y: 0.08, s: 10 },
+  { kind: "torus", tint: "cyan", x: 0.36, y: 0.93, s: 14 },
+  { kind: "ico", tint: "gold", x: 0.58, y: 0.86, s: 19, burn: 0 },
+  { kind: "octa", tint: "violet", x: 0.08, y: 0.84, s: 12 },
+  { kind: "capsule", tint: "rose", x: 0.95, y: 0.76, s: 9 },
+  { kind: "pyramid", tint: "pink", x: 0.24, y: 0.82, s: 10 },
 ];
 export const CORNERS: Seed[] = [
   { kind: "pyramid", tint: "cyan", x: 0.06, y: 0.18, s: 6 },
@@ -123,10 +124,15 @@ type Props = {
   seeds?: { wide: Seed[]; narrow: Seed[] };
   insetTop?: number; insetBottom?: number;
   grid?: boolean;
+  /** Shown on a floating 3D screen when a `burn` shape burns away. */
+  spotlights?: Spotlight[];
+  onSpotlight?: (slug: string) => void;
   onFail?: () => void;
 };
 
-const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, paused, avoid, seeds, insetTop = 64, insetBottom = 40, grid = true, onFail }, ref) {
+const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, paused, avoid, seeds, insetTop = 64, insetBottom = 40, grid = true, spotlights, onSpotlight, onFail }, ref) {
+  const open = useRef(onSpotlight);
+  useEffect(() => { open.current = onSpotlight; }, [onSpotlight]);
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ puff: (x: number, y: number) => void; setTheme: (t: "dark" | "light") => void; setPaused: (p: boolean) => void } | null>(null);
 
@@ -192,6 +198,18 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
     const shadowMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.35 });
     const shadowGeo = new THREE.PlaneGeometry(1, 1);
 
+    type Burner = { fx: ReturnType<typeof createBurn>; frame: BurnFrame; slug: string };
+    const burners: Burner[] = (spotlights ?? []).map((s, i, all) => {
+      const seed = HERO_WIDE.find((x) => x.burn === i);
+      return {
+        fx: createBurn(scene, getMat(seed?.tint ?? "gold", seed?.kind ?? "ico"), s, i / all.length, () => { if (!running) draw(); }),
+        frame: { x: 0, y: 0, z: 0, radius: 1, scale: 1, hovered: false, lookX: 0, lookY: 0, camZ: 1 }, slug: s.slug,
+      };
+    });
+    const burnerOf = (b: Body) => (b.seed.burn === undefined ? undefined : burners[b.seed.burn]);
+    const over = ({ fx, frame }: Burner, x: number, y: number) => fx.reveal > 0.6 && Math.abs(x - (frame.x + W / 2)) < fx.halfW && Math.abs(y - (H / 2 - frame.y)) < fx.halfH;
+    const screenAt = (x: number, y: number) => burners.find((s) => over(s, x, y));
+
     let W = 1, H = 1, t = 0, running = false, raf = 0, last = 0, onScreen = true, isPaused = paused;
     const bodies: Body[] = [];
     const ptr = { x: -9e3, y: -9e3, vx: 0, vy: 0, on: 0, at: 0 };
@@ -209,7 +227,7 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
       bodies.length = 0;
       layout().forEach((s, i) => {
         if (!geos.has(s.kind)) geos.set(s.kind, geometryFor(s.kind));
-        const mesh = new THREE.Mesh(geos.get(s.kind)!, getMat(s.tint, s.kind));
+        const mesh = new THREE.Mesh(geos.get(s.kind)!, s.burn !== undefined && burners[s.burn] ? burners[s.burn].fx.clay : getMat(s.tint, s.kind));
         const shadow = new THREE.Mesh(shadowGeo, shadowMat);
         shadow.renderOrder = -1;
         scene.add(shadow); scene.add(mesh);
@@ -263,21 +281,33 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
         const a = av.getBoundingClientRect();
         rects = [{ x: a.left - r.left + a.width / 2, y: a.top - r.top + a.height / 2, hx: a.width / 2 + 6, hy: a.height / 2 + 6 }];
       } else rects = [];
+      // screens fit in the margin beside the text (above and below it on phones)
+      const margin = rects.length ? rects[0].x - rects[0].hx - 34 : W * 0.2;
+      const screenW = W < 720 ? Math.min(W * 0.4, 180) : Math.max(130, Math.min(W * 0.2, 320, margin));
+      for (const s of burners) s.fx.setSize(screenW, dpr);
     }
 
-    const reachOf = (b: Body) => b.radius * (b.seed.kind === "torus" ? 1 : b.seed.kind === "capsule" ? 0.95 : 1);
+    // the burning shape needs more room once its screen is out
+    const reachOf = (b: Body) => { const s = burnerOf(b); return s ? THREE.MathUtils.lerp(b.radius, s.fx.halfW * 1.04, s.fx.reveal) : shapeReach(b); };
+    const shapeReach = (b: Body) => b.radius * (b.seed.kind === "torus" ? 1 : b.seed.kind === "capsule" ? 0.95 : 1);
 
     function step(dt: number) {
       const l = Math.exp(-1.6 * dt), h = Math.exp(-0.5 * dt), s = Math.exp(-dt), dsq = Math.exp(-7 * dt);
       const top = insetTop, bottom = H - insetBottom;
       for (const f of bodies) {
-        f.vx += (26 * Math.sin(t * f.f1 + f.p1) + (f.homeX - f.x) * 1.8) * dt;
-        f.vy += (26 * Math.cos(t * f.f2 + f.p2) + (f.homeY - f.y) * 1.8) * dt;
+        // slide inward while the screen is out so it is never cut off by the edge
+        const fx = burnerOf(f)?.fx;
+        const room = fx ? reachOf(f) + 14 : 0;
+        const homeX = room ? Math.min(W - room, Math.max(room, f.homeX)) : f.homeX;
+        const tall = fx ? (fx.halfH + 4) * fx.reveal : 0;
+        const homeY = fx ? Math.max(tall + 8 * fx.reveal, Math.min(bottom - tall, f.homeY)) : f.homeY;
+        f.vx += (26 * Math.sin(t * f.f1 + f.p1) + (homeX - f.x) * (room ? 3.2 : 1.8)) * dt;
+        f.vy += (26 * Math.cos(t * f.f2 + f.p2) + (homeY - f.y) * (room ? 3.2 : 1.8)) * dt;
         // keep away from the text
         for (const r of rects) {
           const ex = f.x - Math.min(r.x + r.hx, Math.max(r.x - r.hx, f.x));
           const ey = f.y - Math.min(r.y + r.hy, Math.max(r.y - r.hy, f.y));
-          const d = Math.hypot(ex, ey), o = f.radius + 20;
+          const d = Math.hypot(ex, ey), o = (fx ? reachOf(f) : f.radius) + 20;
           if (d >= o) continue;
           const k = (1 - d / o) * 430 * dt;
           const nx = d > 0.001 ? ex / d : Math.sign(f.x - r.x) || 1, ny = d > 0.001 ? ey / d : 0;
@@ -297,8 +327,9 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
         f.yawSpin += ((f.restYaw - f.yaw) * 5 + 0.5 * Math.cos(t * f.f1 + f.p2)) * dt;
         // edges: bounce with a squash
         const g = reachOf(f);
-        const minX = Math.min(g, f.homeX - 40), maxX = Math.max(W - g, f.homeX + 40);
-        const minY = Math.min(top + g, f.homeY - 40), maxY = Math.max(bottom - g, f.homeY + 40);
+        const slack = fx ? 2 + 38 * (1 - fx.reveal) : 40;
+        const minX = fx ? homeX - slack : Math.min(g, homeX - 40), maxX = fx ? homeX + slack : Math.max(W - g, homeX + 40);
+        const minY = fx ? homeY - slack : Math.min(top + g, f.homeY - 40), maxY = fx ? homeY + slack : Math.max(bottom - g, f.homeY + 40);
         if (f.x < minX) { f.x = minX; if (f.vx < 0) { f.squash = Math.min(0.5, f.squash + -f.vx / 1600); f.spin += f.vy / 400; f.vx *= -0.6; } }
         if (f.x > maxX) { f.x = maxX; if (f.vx > 0) { f.squash = Math.min(0.5, f.squash + f.vx / 1600); f.spin -= f.vy / 400; f.vx *= -0.6; } }
         if (f.y < minY) { f.y = minY; if (f.vy < 0) { f.squash = Math.min(0.5, f.squash + -f.vy / 1600); f.spin -= f.vx / 400; f.vy *= -0.6; } }
@@ -309,7 +340,7 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
       // body-body collisions (only between shapes at a similar depth)
       for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
         const r = bodies[i], n = bodies[j];
-        if (Math.abs(r.depth - n.depth) > 0.55) continue;
+        if (Math.abs(r.depth - n.depth) > 0.55 && !((burnerOf(r)?.fx.reveal ?? 0) > 0.1 || (burnerOf(n)?.fx.reveal ?? 0) > 0.1)) continue;
         const min = (reachOf(r) + reachOf(n)) * 0.98;
         let ox = n.x - r.x, oy = n.y - r.y; const d2 = ox * ox + oy * oy;
         if (d2 >= min * min) continue;
@@ -341,6 +372,15 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
           if (b.pop === 0) b.popV = 1.2;
           b.popV += (95 * (1 - b.pop) - 9 * b.popV) * dt; b.pop += b.popV * dt;
         }
+      }
+      if (burners.length) {
+        for (const b of bodies) {
+          const s = burnerOf(b); if (!s) continue;
+          s.frame.hovered = s.fx.reveal > 0.6 ? over(s, ptr.x, ptr.y) : t < b.hoverUntil;
+          s.fx.step(dt, s.frame);
+        }
+        const cursor = burners.some((s) => s.frame.hovered) ? "pointer" : "";
+        if (el!.parentElement!.style.cursor !== cursor) el!.parentElement!.style.cursor = cursor;
       }
       // shockwave
       if (puffState.th < 1) {
@@ -374,6 +414,15 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
         b.mesh.scale.set(r * (1 + sq * 0.28), r * (1 - sq * 0.22), r * (1 + sq * 0.12));
         b.shadow.position.set(sx - W / 2, H / 2 - sy - b.radius * 1.12, z - b.radius);
         b.shadow.scale.set(r * 2.1, r * 0.62, 1);
+        const s = burnerOf(b);
+        if (s) {
+          const { fx, frame } = s;
+          Object.assign(frame, { x: b.mesh.position.x, y: b.mesh.position.y, z, radius: b.radius, scale, lookX: look.x, lookY: look.y, camZ: camera.position.z });
+          fx.draw(b.mesh, frame);
+          b.shadow.position.y -= fx.reveal * Math.max(0, fx.halfH - b.radius);
+          b.shadow.scale.x = THREE.MathUtils.lerp(r * 2.1, fx.halfW * 1.9, fx.reveal);
+          el!.dataset[`burn${b.seed.burn}`] = fx.stage;
+        }
       }
       renderer.clear();
       if (grid) renderer.render(bgScene, bgCam);
@@ -388,10 +437,20 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
       raf = requestAnimationFrame(loop);
     }
     const shouldRun = () => onScreen && !isPaused && document.visibilityState === "visible";
+    // Motion is off: show the finished screens and let everything find a resting place in one go.
+    const still = () => {
+      for (const b of bodies) { b.pop = 1; b.popV = 0; }
+      for (const s of burners) s.fx.revealNow();
+      if (burners.length) { draw(); for (let i = 0; i < 150; i++) step(1 / 60); }
+      for (const b of bodies) { b.pop = 1; b.popV = 0; }
+      for (const s of burners) s.fx.revealNow();
+      draw();
+    };
     const sync = () => {
       const run = shouldRun();
       if (run && !running) { running = true; last = 0; raf = requestAnimationFrame(loop); }
-      else if (!run && running) { running = false; cancelAnimationFrame(raf); raf = 0; for (const b of bodies) if (b.pop < 1) b.pop = 1; draw(); }
+      else if (!run && running) { running = false; cancelAnimationFrame(raf); raf = 0; for (const b of bodies) if (b.pop < 1) b.pop = 1; for (const s of burners) s.fx.halt(); draw(); }
+      if (isPaused) still();
     };
 
     // pointer (window-level, like the reference, so the field reacts even under the text)
@@ -426,9 +485,12 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
       if (x < 0 || y < 0 || x > W || y > H) return;
       onMove(e);
+      if (screenAt(x, y)) return; // the click handler opens it
       let hit: Body | null = null, best = Infinity;
       for (const b of bodies) { const d = Math.hypot(b.x - x, b.y - y); if (d < b.radius * 1.15 && d < best) { best = d; hit = b; } }
-      if (hit) {
+      const fire = hit && burnerOf(hit);
+      if (fire) fire.fx.ignite();
+      else if (hit) {
         hit.tint = CYCLE[(CYCLE.indexOf(hit.tint) + 1) % CYCLE.length];
         hit.mesh.material = getMat(hit.tint, hit.seed.kind);
         hit.squash = 0.45; hit.spin += 14; hit.yawSpin += 8; hit.hoverUntil = t + 0.6;
@@ -436,8 +498,14 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
         if (!running) draw();
       } else puff(x, y);
     };
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.("a,button,input,textarea,select,label,[role=dialog]")) return;
+      if (!el.parentElement?.contains(e.target as Node)) return;
+      const s = screenAt(e.clientX - rect.left, e.clientY - rect.top);
+      if (s) open.current?.(s.slug);
+    };
     const onScroll = () => { rect = el.getBoundingClientRect(); scrollY = -Math.min(0, rect.top); };
-    const ro = new ResizeObserver(() => { measure(); onScroll(); build(); draw(); });
+    const ro = new ResizeObserver(() => { measure(); onScroll(); build(); if (isPaused) still(); else draw(); });
     const io = new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecting); sync(); }, { threshold: 0 });
     const onVis = () => sync();
 
@@ -446,6 +514,7 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
     io.observe(el);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
+    if (burners.length) window.addEventListener("click", onClick);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVis);
     canvas.addEventListener("webglcontextlost", () => { running = false; cancelAnimationFrame(raf); onFail?.(); });
@@ -467,6 +536,7 @@ const ClayField = forwardRef<FieldHandle, Props>(function ClayField({ theme, pau
       running = false; cancelAnimationFrame(raf);
       ro.disconnect(); io.disconnect();
       window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("click", onClick); for (const s of burners) s.fx.dispose();
       window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", onVis);
       geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose());
       shadowGeo.dispose(); shadowMat.dispose(); shTex.dispose(); envTex.dispose(); pmrem.dispose();

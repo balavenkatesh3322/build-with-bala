@@ -41,7 +41,7 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
   const feats = ideas.ideas.filter((i) => i.kind === "feature" && i.appSlug === app.slug);
   const story = app.story;
   const camel = app.slug.replace(/-(.)/g, (_, c: string) => c.toUpperCase());
-  const jsonLd = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: app.name, description: app.tagline, url: `${site.url}/apps/${app.slug}`, image: app.poster ? `${site.url}${app.poster}` : `${site.url}/apps/${app.slug}/opengraph-image`, ...(story ? { screenshot: story.shots.map((x) => `${site.url}${x.src}`) } : {}), applicationCategory: "EducationalApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, author: { "@type": "Person", name: site.owner, url: site.portfolio } };
+  const jsonLd = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: app.name, description: app.tagline, url: `${site.url}/apps/${app.slug}`, image: app.poster ? `${site.url}${app.poster}` : `${site.url}/apps/${app.slug}/opengraph-image`, ...(story ? { screenshot: story.shots.map((x) => `${site.url}${x.src}`) } : {}), applicationCategory: "EducationalApplication", operatingSystem: "Web", ...(app.status === "coming" ? {} : { offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } }), author: { "@type": "Person", name: site.owner, url: site.portfolio } };
 
   return (
     <>

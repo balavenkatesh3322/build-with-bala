@@ -1,14 +1,22 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import JumpText from "./JumpText";
 import type { FieldHandle } from "./ClayField";
 import { IconCheck, IconPause, IconPlay, IconStar, Logo, Wave } from "./Icons";
+import type { Spotlight } from "@/lib/burn";
 import { setMotionPaused, useMotionPaused } from "@/lib/motion";
 
 const ClayField = dynamic(() => import("./ClayField"), { ssr: false });
+
+// Apps revealed when the hero's burning shapes burn away, in order: right (gold), left (blue).
+const SPOTLIGHTS: Spotlight[] = [
+  { slug: "bv-3d-studio", title: "BV 3D Studio", note: "Waitlist open", badge: "NEW", badgeColor: "#e91e63", video: "/media/bv-3d-studio-hero.mp4", poster: "/media/bv-3d-studio-hero.jpg" },
+  { slug: "agentdecode-3d", title: "AgentDecode 3D", note: "Try it free", badge: "LIVE", badgeColor: "#0b8a63", video: "/media/agentdecode-hero.mp4", poster: "/media/agentdecode-hero.jpg" },
+];
 
 // Static specks scattered over the hero, like the reference.
 const SPECKS = [
@@ -18,6 +26,7 @@ const SPECKS = [
 ] as const;
 
 export default function Hero({ stats }: { stats: { apps: number; live: number; stars: number } }) {
+  const router = useRouter();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -44,7 +53,7 @@ export default function Hero({ stats }: { stats: { apps: number; live: number; s
       </div>
       <div className="hero-vignette" aria-hidden="true" />
       {mounted && !failed && (
-        <ClayField ref={field} theme={resolvedTheme === "light" ? "light" : "dark"} paused={paused} avoid={copy} onFail={() => setFailed(true)} />
+        <ClayField ref={field} theme={resolvedTheme === "light" ? "light" : "dark"} paused={paused} avoid={copy} spotlights={SPOTLIGHTS} onSpotlight={(slug) => router.push(`/apps/${slug}`)} onFail={() => setFailed(true)} />
       )}
 
       <div className="hero-copy">

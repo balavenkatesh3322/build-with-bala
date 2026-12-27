@@ -25,6 +25,25 @@ const gh = (r: string) => `https://github.com/balavenkatesh3322/${r}`;
 
 export const appsData: AppSeed[] = [
   {
+    slug: "bv-3d-studio",
+    name: "BV 3D Studio",
+    tagline: "Turn one topic into a 3D story Reel, on your own computer.",
+    hook: "Type one topic. Get a 3D story Reel.",
+    problem: "Making one 3D story by hand takes six jobs in six tools: script, voice, 3D models, animation, sound and captions. Most stories never get made.",
+    solution: "One web studio for the whole Reel. Type a topic, then approve the script, the voice and the scenes. Your computer renders the rest.",
+    value: "Six jobs become three approvals, with the same cast, voices and story formulas ready for every episode.",
+    audience: ["Reel & Shorts creators", "Tamil & English storytellers", "Teachers & educators", "Small brands"],
+    stack: ["3D scenes", "AI coding agent", "Gemini & ElevenLabs voices", "Runs locally"],
+    category: "tools",
+    status: "coming",
+    liveUrl: "https://bv-3d-studio.vercel.app/",
+    video: "/media/bv-3d-studio.mp4",
+    poster: "/media/bv-3d-studio.jpg",
+    accent: "#F2A65A",
+    featured: true,
+    sortOrder: 0.5,
+  },
+  {
     slug: "agentdecode-3d",
     name: "AgentDecode 3D",
     tagline: "Learn GenAI & agents in 3D: RAG, tool calling and MCP.",
